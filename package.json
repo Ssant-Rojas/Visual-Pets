@@ -12,6 +12,8 @@
     "test:coverage": "jest --config jest.config.cjs --coverage"
   },
   "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
     "axios": "^1.6.7",
     "date-fns": "^3.3.1",
     "react": "^18.2.0",
@@ -22,6 +24,7 @@
     "jspdf-autotable": "^3.8.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
     "@types/react": "^18.2.56",
     "@types/react-dom": "^18.2.19",
     "@vitejs/plugin-react": "^4.2.1",
