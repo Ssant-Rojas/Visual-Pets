@@ -1,0 +1,11 @@
+{
+  "appId": "com.infraxel.petsbarber",
+  "appName": "Pets Barber",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "minWebViewVersion": 60
+  }
+}
