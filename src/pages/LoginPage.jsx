@@ -46,7 +46,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 className="input-field"
-                placeholder="admin@peluqueria.com"
+                placeholder="correo@ejemplo.com"
                 value={form.email}
                 onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                 required
@@ -76,9 +76,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 p-3 bg-purple-50 rounded-lg text-xs text-purple-700">
-            <strong>Demo:</strong> admin@peluqueria.com / Admin123!
-          </div>
         </div>
       </div>
     </div>
