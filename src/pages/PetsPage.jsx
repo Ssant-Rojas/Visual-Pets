@@ -154,10 +154,10 @@ export default function PetsPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="table-header">Mascota</th>
-                    <th className="table-header">Tipo</th>
-                    <th className="table-header">Raza</th>
-                    <th className="table-header">Edad / Sexo</th>
-                    <th className="table-header">Peso</th>
+                    <th className="table-header hidden sm:table-cell">Tipo</th>
+                    <th className="table-header hidden sm:table-cell">Raza</th>
+                    <th className="table-header hidden md:table-cell">Edad / Sexo</th>
+                    <th className="table-header hidden md:table-cell">Peso</th>
                     <th className="table-header">Dueño</th>
                     <th className="table-header">Acciones</th>
                   </tr>
@@ -166,16 +166,16 @@ export default function PetsPage() {
                   {filtered.map(p => (
                     <tr key={p.id} className="hover:bg-gray-50">
                       <td className="table-cell font-medium text-gray-900">{p.nombre}</td>
-                      <td className="table-cell">
+                      <td className="table-cell hidden sm:table-cell">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 text-xs font-medium">
                           {getPetTypeDisplay(p)}
                         </span>
                       </td>
-                      <td className="table-cell">{p.raza}</td>
-                      <td className="table-cell text-gray-500">
+                      <td className="table-cell hidden sm:table-cell">{p.raza}</td>
+                      <td className="table-cell text-gray-500 hidden md:table-cell">
                         {p.edad ? `${p.edad} años` : '-'} {p.sexo ? `/ ${p.sexo === 'M' ? '♂' : '♀'}` : ''}
                       </td>
-                      <td className="table-cell text-gray-500">{p.peso ? `${p.peso} kg` : '-'}</td>
+                      <td className="table-cell text-gray-500 hidden md:table-cell">{p.peso ? `${p.peso} kg` : '-'}</td>
                       <td className="table-cell">
                         <span className="text-purple-700 font-medium">{p.ownerNombre} {p.ownerApellido}</span>
                         <br /><span className="text-xs text-gray-400">{p.ownerTelefono}</span>

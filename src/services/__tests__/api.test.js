@@ -26,7 +26,7 @@ describe('api.js — Axios interceptors', () => {
     expect(sentHeaders['Authorization']).toBe('Bearer my.jwt.token')
   })
 
-  it('debería hacer request sin Authorization si no hay token ', async () => {
+  it('debería hacer request sin Authorization si no hay token listo', async () => {
     axiosMock.onGet('/test').reply(200, {})
     await api.get('/test')
 

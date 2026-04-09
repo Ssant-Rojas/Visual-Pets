@@ -64,7 +64,7 @@ export default function DashboardPage() {
             <div>
               <p className="text-purple-200 text-sm font-medium uppercase tracking-wide">Balance del día</p>
               <p className="text-5xl font-bold mt-1">
-                {todaySales ? `$${Number(todaySales.total).toFixed(2)}` : '...'}
+                {todaySales ? `$${Number(todaySales.total).toLocaleString('es-CO')}` : '...'}
               </p>
               <p className="text-purple-200 text-sm mt-2">
                 {todaySales ? `${todaySales.count} servicio${todaySales.count !== 1 ? 's' : ''} completado${todaySales.count !== 1 ? 's' : ''} hoy` : ''}

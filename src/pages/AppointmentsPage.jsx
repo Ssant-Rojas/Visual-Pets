@@ -6,8 +6,16 @@ import { petService } from '../services/petService'
 import { userService } from '../services/userService'
 import StatusBadge from '../components/StatusBadge'
 import ConfirmModal from '../components/ConfirmModal'
+import { useAuth } from '../context/AuthContext'
 
 const STATUSES = ['PENDIENTE', 'CONFIRMADA', 'EN_PROGRESO', 'COMPLETADA', 'CANCELADA']
+const TERMINAL_STATUSES = ['COMPLETADA', 'CANCELADA']
+const NEXT_STATUS = {
+  PENDIENTE:   { next: 'CONFIRMADA',  label: 'Confirmar' },
+  CONFIRMADA:  { next: 'EN_PROGRESO', label: 'Iniciar' },
+  EN_PROGRESO: { next: 'COMPLETADA',  label: 'Completar' },
+}
+const formatCurrency = (v) => v ? `$${Number(v).toLocaleString('es-CO')}` : '-'
 const SERVICIOS = ['Baño y secado', 'Corte de pelo', 'Baño + corte', 'Corte de uñas', 'Limpieza dental', 'Tratamiento antiparasitario', 'Servicio completo']
 const HOURS = ['1','2','3','4','5','6','7','8','9','10','11','12']
 const MINUTES = ['00','15','30','45']
@@ -91,6 +99,7 @@ function DateTimePicker({ value, onChange, required }) {
 }
 
 export default function AppointmentsPage() {
+  const { isAdmin } = useAuth()
   const [appointments, setAppointments] = useState([])
   const [pets, setPets] = useState([])
   const [employees, setEmployees] = useState([])
@@ -103,6 +112,7 @@ export default function AppointmentsPage() {
   const [confirmDelete, setConfirmDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [filterStatus, setFilterStatus] = useState('')
+  const [advancingId, setAdvancingId] = useState(null)
 
   const fetchAll = async () => {
     try {
@@ -172,6 +182,18 @@ export default function AppointmentsPage() {
     finally { setDeleting(false) }
   }
 
+  const handleAdvanceStatus = async (apt) => {
+    const next = NEXT_STATUS[apt.estado]
+    if (!next) return
+    setAdvancingId(apt.id)
+    try {
+      await appointmentService.update(apt.id, { ...apt, petId: apt.petId, estado: next.next })
+      toast.success(`Cita marcada como ${next.next.toLowerCase().replace('_', ' ')}`)
+      fetchAll()
+    } catch (err) { toast.error(err.response?.data?.message || 'Error al actualizar estado') }
+    finally { setAdvancingId(null) }
+  }
+
   const formatTime = (iso) => {
     if (!iso) return '-'
     const d = new Date(iso)
@@ -201,12 +223,12 @@ export default function AppointmentsPage() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="table-header">Fecha y hora</th>
+                <th className="table-header hidden sm:table-cell">Fecha y hora</th>
                 <th className="table-header">Mascota</th>
-                <th className="table-header">Dueño</th>
-                <th className="table-header">Servicio</th>
-                <th className="table-header">Empleado</th>
-                <th className="table-header">Precio</th>
+                <th className="table-header hidden md:table-cell">Dueño</th>
+                <th className="table-header hidden lg:table-cell">Servicio</th>
+                <th className="table-header hidden lg:table-cell">Empleado</th>
+                <th className="table-header hidden sm:table-cell">Precio</th>
                 <th className="table-header">Estado</th>
                 <th className="table-header">Acciones</th>
               </tr>
@@ -214,15 +236,28 @@ export default function AppointmentsPage() {
             <tbody className="divide-y divide-gray-100">
               {filtered.map(a => (
                 <tr key={a.id} className="hover:bg-gray-50">
-                  <td className="table-cell text-gray-700 font-medium">{formatTime(a.fechaHora)}</td>
-                  <td className="table-cell"><span className="font-medium">{a.petNombre}</span><br /><span className="text-xs text-gray-400">{a.petRaza}</span></td>
-                  <td className="table-cell text-gray-600">{a.ownerNombre}</td>
-                  <td className="table-cell">{a.servicio}</td>
-                  <td className="table-cell text-gray-500">{a.empleadoNombre || '-'}</td>
-                  <td className="table-cell">{a.precio ? `$${Number(a.precio).toFixed(2)}` : '-'}</td>
+                  <td className="table-cell text-gray-700 font-medium hidden sm:table-cell">{formatTime(a.fechaHora)}</td>
+                  <td className="table-cell">
+                    <span className="font-medium">{a.petNombre}</span>
+                    <br /><span className="text-xs text-gray-400">{a.petRaza}</span>
+                    <span className="sm:hidden block text-xs text-gray-400 mt-0.5">{formatTime(a.fechaHora)}</span>
+                  </td>
+                  <td className="table-cell text-gray-600 hidden md:table-cell">{a.ownerNombre}</td>
+                  <td className="table-cell hidden lg:table-cell">{a.servicio}</td>
+                  <td className="table-cell text-gray-500 hidden lg:table-cell">{a.empleadoNombre || '-'}</td>
+                  <td className="table-cell hidden sm:table-cell">{formatCurrency(a.precio)}</td>
                   <td className="table-cell"><StatusBadge status={a.estado} /></td>
                   <td className="table-cell">
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {NEXT_STATUS[a.estado] && (
+                        <button
+                          className="text-xs px-2.5 py-1 rounded-md bg-green-50 text-green-700 hover:bg-green-100 disabled:opacity-50"
+                          onClick={() => handleAdvanceStatus(a)}
+                          disabled={advancingId === a.id}
+                        >
+                          {advancingId === a.id ? '...' : NEXT_STATUS[a.estado].label}
+                        </button>
+                      )}
                       <button className="text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100" onClick={() => openEdit(a)}>Editar</button>
                       <button className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-700 hover:bg-red-100" onClick={() => setConfirmDelete(a)}>Eliminar</button>
                     </div>
@@ -279,12 +314,22 @@ export default function AppointmentsPage() {
               {editApt && (
                 <div>
                   <label className="label">Estado</label>
-                  <select className="input-field" value={form.estado}
-                    onChange={e => setForm(f => ({ ...f, estado: e.target.value }))}>
-                    {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  {form.estado === 'COMPLETADA' && (
-                    <p className="text-xs text-green-600 mt-1">✓ Al guardar se creará automáticamente un registro en el historial</p>
+                  {!isAdmin() && TERMINAL_STATUSES.includes(editApt.estado) ? (
+                    <div className="flex items-center gap-2 mt-1">
+                      <StatusBadge status={form.estado} />
+                      <p className="text-xs text-gray-400">Solo un administrador puede modificar este estado</p>
+                    </div>
+                  ) : (
+                    <>
+                      <select className="input-field" value={form.estado}
+                        onChange={e => setForm(f => ({ ...f, estado: e.target.value }))}>
+                        {STATUSES.filter(s => isAdmin() || !TERMINAL_STATUSES.includes(s) || s === form.estado)
+                          .map(s => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                      {form.estado === 'COMPLETADA' && (
+                        <p className="text-xs text-green-600 mt-1">✓ Al guardar se creará automáticamente un registro en el historial</p>
+                      )}
+                    </>
                   )}
                 </div>
               )}

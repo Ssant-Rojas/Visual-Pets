@@ -77,9 +77,9 @@ export default function OwnersPage() {
               <tr>
                 <th className="table-header">Nombre</th>
                 <th className="table-header">Teléfono</th>
-                <th className="table-header">Email</th>
-                <th className="table-header">Dirección</th>
-                <th className="table-header">Mascotas</th>
+                <th className="table-header hidden sm:table-cell">Email</th>
+                <th className="table-header hidden md:table-cell">Dirección</th>
+                <th className="table-header hidden sm:table-cell">Mascotas</th>
                 <th className="table-header">Acciones</th>
               </tr>
             </thead>
@@ -88,9 +88,9 @@ export default function OwnersPage() {
                 <tr key={o.id} className="hover:bg-gray-50">
                   <td className="table-cell font-medium text-gray-900">{o.nombre} {o.apellido}</td>
                   <td className="table-cell">{o.telefono}</td>
-                  <td className="table-cell text-gray-500">{o.email || '-'}</td>
-                  <td className="table-cell text-gray-500">{o.direccion || '-'}</td>
-                  <td className="table-cell">
+                  <td className="table-cell text-gray-500 hidden sm:table-cell">{o.email || '-'}</td>
+                  <td className="table-cell text-gray-500 hidden md:table-cell">{o.direccion || '-'}</td>
+                  <td className="table-cell hidden sm:table-cell">
                     <span className="inline-flex items-center px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-xs font-medium">
                       🐾 {o.totalMascotas}
                     </span>
