@@ -5,6 +5,8 @@ import toast from 'react-hot-toast'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { Capacitor } from '@capacitor/core'
+import { Filesystem, Directory } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { appointmentService } from '../services/appointmentService'
 
@@ -96,9 +98,17 @@ export default function SalesPage() {
     try {
       const doc = buildDoc()
       if (Capacitor.isNativePlatform()) {
-        const blob = doc.output('blob')
-        const file = new File([blob], fileName, { type: 'application/pdf' })
-        await navigator.share({ files: [file], title: 'Reporte de Ventas' })
+        const base64 = doc.output('datauristring').split(',')[1]
+        const written = await Filesystem.writeFile({
+          path: fileName,
+          data: base64,
+          directory: Directory.Cache,
+        })
+        await Share.share({
+          title: 'Reporte de Ventas',
+          url: written.uri,
+          dialogTitle: 'Guardar o compartir reporte',
+        })
         const perm = await LocalNotifications.requestPermissions()
         if (perm.display === 'granted') {
           await LocalNotifications.schedule({
