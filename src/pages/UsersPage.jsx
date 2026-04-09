@@ -129,10 +129,10 @@ export default function UsersPage() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="table-header">Nombre</th>
-                <th className="table-header">Email</th>
+                <th className="table-header hidden sm:table-cell">Email</th>
                 <th className="table-header">Rol</th>
-                <th className="table-header">Estado</th>
-                <th className="table-header">Creado</th>
+                <th className="table-header hidden sm:table-cell">Estado</th>
+                <th className="table-header hidden md:table-cell">Creado</th>
                 <th className="table-header">Acciones</th>
               </tr>
             </thead>
@@ -150,14 +150,14 @@ export default function UsersPage() {
                       )}
                     </div>
                   </td>
-                  <td className="table-cell text-gray-500">{u.email}</td>
+                  <td className="table-cell text-gray-500 hidden sm:table-cell">{u.email}</td>
                   <td className="table-cell">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                       u.rol === 'ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-700'
                     }`}>{u.rol}</span>
                   </td>
-                  <td className="table-cell"><StatusBadge status={u.active} /></td>
-                  <td className="table-cell text-gray-500">
+                  <td className="table-cell hidden sm:table-cell"><StatusBadge status={u.active} /></td>
+                  <td className="table-cell text-gray-500 hidden md:table-cell">
                     {u.createdAt ? format(new Date(u.createdAt), 'dd/MM/yyyy') : '-'}
                   </td>
                   <td className="table-cell">

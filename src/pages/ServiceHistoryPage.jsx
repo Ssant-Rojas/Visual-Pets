@@ -41,37 +41,13 @@ function ImageUpload({ label, value, onChange }) {
         ) : (
           <div className="flex flex-col items-center justify-center py-8 text-gray-400">
             <span className="text-3xl mb-2">📷</span>
-            <span className="text-sm">Haz clic para subir imagen</span>
+            <span className="text-sm">Toca para subir imagen</span>
             <span className="text-xs mt-1">JPG, PNG, WEBP</span>
           </div>
         )}
       </div>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      <input ref={inputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />
     </div>
-  )
-}
-
-function PhotoCard({ src, label }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <div className="flex items-center gap-2">
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide w-14 flex-shrink-0">{label}</p>
-        <div
-          className="rounded-lg overflow-hidden border border-gray-200 cursor-zoom-in flex-shrink-0 hover:border-purple-400 transition-colors"
-          style={{ width: 72, height: 56 }}
-          onClick={() => setOpen(true)}
-          title="Clic para ampliar"
-        >
-          <img src={src} alt={label} className="w-full h-full object-cover" />
-        </div>
-      </div>
-      {open && (
-        <div className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
-          <img src={src} alt={label} className="max-w-full max-h-full rounded-xl shadow-2xl object-contain" />
-        </div>
-      )}
-    </>
   )
 }
 
@@ -87,9 +63,10 @@ export default function ServiceHistoryPage() {
   const [deleting, setDeleting] = useState(false)
   const [selectedPet, setSelectedPet] = useState('')
   const [expandedId, setExpandedId] = useState(null)
-  const [editPhotos, setEditPhotos] = useState(null) // record being edited
+  const [editPhotos, setEditPhotos] = useState(null)
   const [photoForm, setPhotoForm] = useState({ fotoAntes: null, fotoDespues: null })
   const [savingPhotos, setSavingPhotos] = useState(false)
+  const [lightboxSrc, setLightboxSrc] = useState(null)
 
   const fetchAll = async () => {
     try {
@@ -165,7 +142,7 @@ export default function ServiceHistoryPage() {
         <button className="btn-primary" onClick={() => { setForm(EMPTY); setShowModal(true) }}>+ Registrar servicio</button>
       </div>
 
-      <div className="mb-4 flex gap-3 items-center">
+      <div className="mb-4 flex gap-3 items-center flex-wrap">
         <select className="input-field max-w-xs" value={selectedPet} onChange={e => setSelectedPet(e.target.value)}>
           <option value="">Todas las mascotas</option>
           {pets.map(p => <option key={p.id} value={p.id}>{p.nombre} ({p.ownerNombre})</option>)}
@@ -177,10 +154,11 @@ export default function ServiceHistoryPage() {
         <div className="space-y-3">
           {filtered.map(r => (
             <div key={r.id} className="card">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-2xl flex-shrink-0">🐾</div>
-                  <div>
+              {/* Cabecera de tarjeta */}
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-purple-100 flex items-center justify-center text-xl flex-shrink-0">🐾</div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-gray-900">{r.petNombre}</h3>
                       <span className="text-xs text-gray-400">{r.petRaza}</span>
@@ -189,15 +167,15 @@ export default function ServiceHistoryPage() {
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs">✓ Desde cita</span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500">
-                      Dueño: {r.ownerNombre} · Empleado: {r.empleadoNombre || 'No asignado'}
+                    <p className="text-sm text-gray-500 truncate">
+                      {r.ownerNombre} · {r.empleadoNombre || 'Sin empleado'}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">
                       {r.fechaServicio ? format(new Date(r.fechaServicio), 'dd/MM/yyyy HH:mm') : '-'}
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-2 flex-shrink-0">
+                <div className="flex gap-2 flex-wrap flex-shrink-0">
                   <button className="text-xs px-2.5 py-1 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100"
                     onClick={() => setExpandedId(expandedId === r.id ? null : r.id)}>
                     {expandedId === r.id ? 'Ocultar' : 'Ver detalle'}
@@ -209,6 +187,7 @@ export default function ServiceHistoryPage() {
                 </div>
               </div>
 
+              {/* Detalle expandido */}
               {expandedId === r.id && (
                 <div className="mt-4 pt-4 border-t border-gray-100 space-y-4">
                   {r.descripcion && (
@@ -224,12 +203,35 @@ export default function ServiceHistoryPage() {
                     </div>
                   )}
                   {(r.fotoAntes || r.fotoDespues) ? (
-                    <div className="flex flex-col gap-2">
-                      {r.fotoAntes && <PhotoCard src={r.fotoAntes} label="Antes" />}
-                      {r.fotoDespues && <PhotoCard src={r.fotoDespues} label="Después" />}
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Fotos del servicio</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {r.fotoAntes && (
+                          <div>
+                            <p className="text-xs text-gray-400 mb-1.5">Antes</p>
+                            <img
+                              src={r.fotoAntes}
+                              alt="Antes"
+                              className="w-full aspect-square object-cover rounded-xl cursor-zoom-in hover:opacity-90 transition-opacity shadow-sm"
+                              onClick={() => setLightboxSrc(r.fotoAntes)}
+                            />
+                          </div>
+                        )}
+                        {r.fotoDespues && (
+                          <div>
+                            <p className="text-xs text-gray-400 mb-1.5">Después</p>
+                            <img
+                              src={r.fotoDespues}
+                              alt="Después"
+                              className="w-full aspect-square object-cover rounded-xl cursor-zoom-in hover:opacity-90 transition-opacity shadow-sm"
+                              onClick={() => setLightboxSrc(r.fotoDespues)}
+                            />
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ) : (
-                    <p className="text-sm text-gray-400 italic">Sin fotos — haz clic en "📷 Fotos" para agregar</p>
+                    <p className="text-sm text-gray-400 italic">Sin fotos — toca "📷 Fotos" para agregar</p>
                   )}
                 </div>
               )}
@@ -244,7 +246,21 @@ export default function ServiceHistoryPage() {
         </div>
       )}
 
-      {/* Create modal */}
+      {/* Lightbox */}
+      {lightboxSrc && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxSrc(null)}
+        >
+          <img src={lightboxSrc} alt="Foto" className="max-w-full max-h-full rounded-xl object-contain" />
+          <button
+            className="absolute top-4 right-4 text-white bg-black/50 rounded-full w-9 h-9 flex items-center justify-center text-lg"
+            onClick={() => setLightboxSrc(null)}
+          >✕</button>
+        </div>
+      )}
+
+      {/* Modal crear registro */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowModal(false)} />
@@ -309,11 +325,11 @@ export default function ServiceHistoryPage() {
         </div>
       )}
 
-      {/* Edit photos modal */}
+      {/* Modal editar fotos */}
       {editPhotos && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/50" onClick={() => setEditPhotos(null)} />
-          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
+          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-semibold mb-1">Fotos del servicio</h3>
             <p className="text-sm text-gray-500 mb-5">{editPhotos.petNombre} · {editPhotos.servicio}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
