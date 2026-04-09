@@ -6,7 +6,6 @@ import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { Capacitor } from '@capacitor/core'
 import { Filesystem, Directory } from '@capacitor/filesystem'
-import { Share } from '@capacitor/share'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { appointmentService } from '../services/appointmentService'
 
@@ -99,24 +98,21 @@ export default function SalesPage() {
       const doc = buildDoc()
       if (Capacitor.isNativePlatform()) {
         const base64 = doc.output('datauristring').split(',')[1]
-        const written = await Filesystem.writeFile({
+        await Filesystem.writeFile({
           path: fileName,
           data: base64,
-          directory: Directory.Cache,
+          directory: Directory.External,
+          recursive: true,
         })
-        await Share.share({
-          title: 'Reporte de Ventas',
-          url: written.uri,
-          dialogTitle: 'Guardar o compartir reporte',
-        })
+        toast.success('PDF guardado — búscalo en Archivos > Android > data > com.infraxel.petsbarber > files')
         const perm = await LocalNotifications.requestPermissions()
         if (perm.display === 'granted') {
           await LocalNotifications.schedule({
             notifications: [{
               id: Date.now(),
-              title: '✅ PDF listo',
-              body: `${fileName} generado correctamente`,
-              schedule: { at: new Date(Date.now() + 500) },
+              title: '✅ PDF guardado',
+              body: `${fileName} listo en Archivos de la app`,
+              schedule: { at: new Date(Date.now() + 300) },
             }]
           })
         }
@@ -125,9 +121,10 @@ export default function SalesPage() {
         toast.success(`PDF descargado: ${fileName}`)
       }
     } catch (err) {
-      if (err?.name !== 'AbortError') {
+      const msg = err?.message?.toLowerCase() ?? ''
+      const isCanceled = err?.name === 'AbortError' || msg.includes('cancel')
+      if (!isCanceled) {
         toast.error(`${err?.name}: ${err?.message}`)
-        console.error(err)
       }
     } finally {
       setDownloading(false)
