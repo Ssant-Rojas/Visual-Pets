@@ -99,15 +99,14 @@ export default function SalesPage() {
       const doc = buildDoc()
       if (Capacitor.isNativePlatform()) {
         const base64 = doc.output('datauristring').split(',')[1]
-        await Filesystem.requestPermissions()
         const written = await Filesystem.writeFile({
-          path: `Download/${fileName}`,
+          path: fileName,
           data: base64,
-          directory: Directory.ExternalStorage,
+          directory: Directory.External,
           recursive: true,
         })
-        toast.success(`PDF guardado en Descargas`)
         await FileOpener.open({ filePath: written.uri, contentType: 'application/pdf' })
+        toast.success(`PDF listo`)
         const perm = await LocalNotifications.requestPermissions()
         if (perm.display === 'granted') {
           await LocalNotifications.schedule({
