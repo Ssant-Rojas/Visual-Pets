@@ -6,6 +6,7 @@ import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { Capacitor } from '@capacitor/core'
 import { Filesystem, Directory } from '@capacitor/filesystem'
+import { FileOpener } from '@capawesome-team/capacitor-file-opener'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { appointmentService } from '../services/appointmentService'
 
@@ -64,9 +65,9 @@ export default function SalesPage() {
     doc.setTextColor(88, 28, 135)
     doc.text(`Servicios completados: ${report.count}`, 20, 52)
     doc.setFontSize(12)
-    doc.setFont(undefined, 'bold')
+    doc.setFont('helvetica', 'bold')
     doc.text(`Total ventas: ${fmtCurrency(report.total)}`, 20, 58)
-    doc.setFont(undefined, 'normal')
+    doc.setFont('helvetica', 'normal')
     autoTable(doc, {
       startY: 68,
       head: [['#', 'Fecha', 'Mascota', 'Dueño', 'Servicio', 'Empleado', 'Precio']],
@@ -99,20 +100,21 @@ export default function SalesPage() {
       if (Capacitor.isNativePlatform()) {
         const base64 = doc.output('datauristring').split(',')[1]
         await Filesystem.requestPermissions()
-        await Filesystem.writeFile({
+        const written = await Filesystem.writeFile({
           path: `Download/${fileName}`,
           data: base64,
           directory: Directory.ExternalStorage,
           recursive: true,
         })
-        toast.success(`PDF guardado en Descargas: ${fileName}`)
+        toast.success(`PDF guardado en Descargas`)
+        await FileOpener.open({ filePath: written.uri, contentType: 'application/pdf' })
         const perm = await LocalNotifications.requestPermissions()
         if (perm.display === 'granted') {
           await LocalNotifications.schedule({
             notifications: [{
               id: Math.floor(Math.random() * 2000000000),
               title: '✅ PDF guardado',
-              body: `${fileName} guardado en Descargas`,
+              body: `${fileName} listo en Descargas`,
               schedule: { at: new Date(Date.now() + 300) },
             }]
           })
