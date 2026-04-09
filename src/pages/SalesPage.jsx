@@ -98,20 +98,21 @@ export default function SalesPage() {
       const doc = buildDoc()
       if (Capacitor.isNativePlatform()) {
         const base64 = doc.output('datauristring').split(',')[1]
+        await Filesystem.requestPermissions()
         await Filesystem.writeFile({
-          path: fileName,
+          path: `Download/${fileName}`,
           data: base64,
-          directory: Directory.External,
+          directory: Directory.ExternalStorage,
           recursive: true,
         })
-        toast.success('PDF guardado — búscalo en Archivos > Android > data > com.infraxel.petsbarber > files')
+        toast.success(`PDF guardado en Descargas: ${fileName}`)
         const perm = await LocalNotifications.requestPermissions()
         if (perm.display === 'granted') {
           await LocalNotifications.schedule({
             notifications: [{
-              id: Date.now(),
+              id: Math.floor(Math.random() * 2000000000),
               title: '✅ PDF guardado',
-              body: `${fileName} listo en Archivos de la app`,
+              body: `${fileName} guardado en Descargas`,
               schedule: { at: new Date(Date.now() + 300) },
             }]
           })
