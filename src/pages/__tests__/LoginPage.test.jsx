@@ -42,23 +42,17 @@ describe('LoginPage', () => {
 
   it('debería renderizar el formulario de login correctamente', () => {
     renderLogin()
-    expect(screen.getByPlaceholderText('admin@peluqueria.com')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('correo@ejemplo.com')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /ingresar/i })).toBeInTheDocument()
     expect(screen.getByText('Pets Barber')).toBeInTheDocument()
-  })
-
-  it('debería mostrar las credenciales demo en la UI', () => {
-    renderLogin()
-    expect(screen.getByText(/admin@peluqueria.com/)).toBeInTheDocument()
-    expect(screen.getByText(/Admin123!/)).toBeInTheDocument()
   })
 
   // ─── Inputs ──────────────────────────────────────────────────────────
 
   it('debería actualizar el input de email al escribir', async () => {
     renderLogin()
-    const emailInput = screen.getByPlaceholderText('admin@peluqueria.com')
+    const emailInput = screen.getByPlaceholderText('correo@ejemplo.com')
     await userEvent.type(emailInput, 'test@test.com')
     expect(emailInput).toHaveValue('test@test.com')
   })
@@ -81,7 +75,7 @@ describe('LoginPage', () => {
 
     renderLogin()
 
-    await userEvent.type(screen.getByPlaceholderText('admin@peluqueria.com'), 'admin@p.com')
+    await userEvent.type(screen.getByPlaceholderText('correo@ejemplo.com'), 'admin@p.com')
     await userEvent.type(screen.getByPlaceholderText('••••••••'), 'Admin123!')
     fireEvent.submit(screen.getByRole('button', { name: /ingresar/i }))
 
@@ -97,7 +91,7 @@ describe('LoginPage', () => {
     })
 
     renderLogin()
-    await userEvent.type(screen.getByPlaceholderText('admin@peluqueria.com'), 'a@a.com')
+    await userEvent.type(screen.getByPlaceholderText('correo@ejemplo.com'), 'a@a.com')
     await userEvent.type(screen.getByPlaceholderText('••••••••'), 'pass')
     fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
 
@@ -112,7 +106,7 @@ describe('LoginPage', () => {
     axiosMock.onPost('/api/auth/login').reply(401, { message: 'Credenciales inválidas' })
 
     renderLogin()
-    await userEvent.type(screen.getByPlaceholderText('admin@peluqueria.com'), 'bad@bad.com')
+    await userEvent.type(screen.getByPlaceholderText('correo@ejemplo.com'), 'bad@bad.com')
     await userEvent.type(screen.getByPlaceholderText('••••••••'), 'wrong')
     fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
 
@@ -126,7 +120,7 @@ describe('LoginPage', () => {
     axiosMock.onPost('/api/auth/login').reply(400, { message: 'Cuenta desactivada. Contacte al administrador.' })
 
     renderLogin()
-    await userEvent.type(screen.getByPlaceholderText('admin@peluqueria.com'), 'inactivo@test.com')
+    await userEvent.type(screen.getByPlaceholderText('correo@ejemplo.com'), 'inactivo@test.com')
     await userEvent.type(screen.getByPlaceholderText('••••••••'), 'pass')
     fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
 
@@ -146,7 +140,7 @@ describe('LoginPage', () => {
     )
 
     renderLogin()
-    await userEvent.type(screen.getByPlaceholderText('admin@peluqueria.com'), 'a@a.com')
+    await userEvent.type(screen.getByPlaceholderText('correo@ejemplo.com'), 'a@a.com')
     await userEvent.type(screen.getByPlaceholderText('••••••••'), 'pass')
     fireEvent.click(screen.getByRole('button', { name: /ingresar/i }))
 
