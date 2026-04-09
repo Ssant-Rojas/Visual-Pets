@@ -3,7 +3,7 @@
   "appName": "Pets Barber",
   "webDir": "dist",
   "server": {
-    "androidScheme": "http"
+    "androidScheme": "https"
   },
   "android": {
     "minWebViewVersion": 60
