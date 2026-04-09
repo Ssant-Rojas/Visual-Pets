@@ -116,7 +116,7 @@ export default function SalesPage() {
       }
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        toast.error('Error al generar el PDF')
+        toast.error(`${err?.name}: ${err?.message}`)
         console.error(err)
       }
     } finally {
