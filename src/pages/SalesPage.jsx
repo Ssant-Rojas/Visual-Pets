@@ -5,8 +5,6 @@ import toast from 'react-hot-toast'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { Capacitor } from '@capacitor/core'
-import { Filesystem, Directory } from '@capacitor/filesystem'
-import { Share } from '@capacitor/share'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { appointmentService } from '../services/appointmentService'
 
@@ -98,36 +96,33 @@ export default function SalesPage() {
     try {
       const doc = buildDoc()
       if (Capacitor.isNativePlatform()) {
-        const base64 = doc.output('datauristring').split(',')[1]
-        const result = await Filesystem.writeFile({
-          path: fileName,
-          data: base64,
-          directory: Directory.Cache,
-        })
-        await Share.share({
-          title: 'Reporte de Ventas',
-          url: result.uri,
-          dialogTitle: 'Guardar o compartir reporte',
-        })
-        const perm = await LocalNotifications.requestPermissions()
-        if (perm.display === 'granted') {
-          await LocalNotifications.schedule({
-            notifications: [{
-              id: Date.now(),
-              title: '✅ PDF listo',
-              body: `Reporte ${fileName} generado correctamente`,
-              schedule: { at: new Date(Date.now() + 500) },
-            }]
-          })
+        const blob = doc.output('blob')
+        const file = new File([blob], fileName, { type: 'application/pdf' })
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Reporte de Ventas' })
+          const perm = await LocalNotifications.requestPermissions()
+          if (perm.display === 'granted') {
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: Date.now(),
+                title: '✅ PDF listo',
+                body: `${fileName} generado correctamente`,
+                schedule: { at: new Date(Date.now() + 500) },
+              }]
+            })
+          }
+        } else {
+          toast.error('Tu dispositivo no soporta compartir archivos')
         }
-        toast.success('PDF listo para guardar o compartir')
       } else {
         doc.save(fileName)
         toast.success(`PDF descargado: ${fileName}`)
       }
     } catch (err) {
-      toast.error('Error al generar el PDF')
-      console.error(err)
+      if (err?.name !== 'AbortError') {
+        toast.error('Error al generar el PDF')
+        console.error(err)
+      }
     } finally {
       setDownloading(false)
     }
