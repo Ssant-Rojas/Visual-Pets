@@ -98,21 +98,17 @@ export default function SalesPage() {
       if (Capacitor.isNativePlatform()) {
         const blob = doc.output('blob')
         const file = new File([blob], fileName, { type: 'application/pdf' })
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'Reporte de Ventas' })
-          const perm = await LocalNotifications.requestPermissions()
-          if (perm.display === 'granted') {
-            await LocalNotifications.schedule({
-              notifications: [{
-                id: Date.now(),
-                title: '✅ PDF listo',
-                body: `${fileName} generado correctamente`,
-                schedule: { at: new Date(Date.now() + 500) },
-              }]
-            })
-          }
-        } else {
-          toast.error('Tu dispositivo no soporta compartir archivos')
+        await navigator.share({ files: [file], title: 'Reporte de Ventas' })
+        const perm = await LocalNotifications.requestPermissions()
+        if (perm.display === 'granted') {
+          await LocalNotifications.schedule({
+            notifications: [{
+              id: Date.now(),
+              title: '✅ PDF listo',
+              body: `${fileName} generado correctamente`,
+              schedule: { at: new Date(Date.now() + 500) },
+            }]
+          })
         }
       } else {
         doc.save(fileName)
