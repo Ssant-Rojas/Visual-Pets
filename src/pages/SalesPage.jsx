@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { Capacitor } from '@capacitor/core'
+import { Filesystem, Directory } from '@capacitor/filesystem'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { appointmentService } from '../services/appointmentService'
 
@@ -96,17 +97,22 @@ export default function SalesPage() {
     try {
       const doc = buildDoc()
       if (Capacitor.isNativePlatform()) {
-        const blob = doc.output('blob')
-        const file = new File([blob], fileName, { type: 'application/pdf' })
-        await navigator.share({ files: [file], title: 'Reporte de Ventas' })
+        const base64 = doc.output('datauristring').split(',')[1]
+        await Filesystem.writeFile({
+          path: fileName,
+          data: base64,
+          directory: Directory.External,
+          recursive: true,
+        })
+        toast.success('PDF guardado — búscalo en Archivos > Android > data > com.infraxel.petsbarber > files')
         const perm = await LocalNotifications.requestPermissions()
         if (perm.display === 'granted') {
           await LocalNotifications.schedule({
             notifications: [{
               id: Date.now(),
-              title: '✅ PDF listo',
-              body: `${fileName} generado correctamente`,
-              schedule: { at: new Date(Date.now() + 500) },
+              title: '✅ PDF guardado',
+              body: `${fileName} listo en Archivos de la app`,
+              schedule: { at: new Date(Date.now() + 300) },
             }]
           })
         }
@@ -115,9 +121,10 @@ export default function SalesPage() {
         toast.success(`PDF descargado: ${fileName}`)
       }
     } catch (err) {
-      if (err?.name !== 'AbortError') {
+      const msg = err?.message?.toLowerCase() ?? ''
+      const isCanceled = err?.name === 'AbortError' || msg.includes('cancel')
+      if (!isCanceled) {
         toast.error(`${err?.name}: ${err?.message}`)
-        console.error(err)
       }
     } finally {
       setDownloading(false)
